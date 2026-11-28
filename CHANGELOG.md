@@ -7,7 +7,7 @@ More keyboard shortcuts, clearer labels when you move between views, a list that
 ### ✨ New
 
 - **Manage External Bounce** (⌘B): Add or remove external bounce sources from Browse Bounces without going back to Search Projects
-- **Show Overview / Show Detail** (⌘⇧T) and **Show Notes / Show Lyrics** (⌘⌥⇧T) in Tracklist: Toggle the detail panel and switch between notes and lyrics from the keyboard, the same as in Search Projects. Both now sit in a View section
+- **Show Overview / Show Detail** (⌘⇧T) and **Show Notes / Show Lyrics** (⌘⌃⇧T) in Tracklist: Toggle the detail panel and switch between notes and lyrics from the keyboard, the same as in Search Projects. Both now sit in a View section
 - **Delete All** (⌃⇧X) in Manage Tags: Empty the list you're viewing and remove those options from every project and track that uses them
 - **Restore Previous Settings**: When a new project replaces a deleted one with the same name, bring back the old project's tags, collections, track numbers, roles, notes, and lyrics
 
