@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icon.png" width="128" height="128" alt="Ableton Project Manager icon" />
+  <img src="media/icon.png" width="128" height="128" alt="Ableton Project Manager icon" />
 </p>
 
 <h1 align="center">Ableton Project Manager</h1>
