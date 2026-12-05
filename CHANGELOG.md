@@ -1,5 +1,19 @@
 # Ableton Project Manager Changelog
 
+## [Error Handling and Loading Fixes] - {PR_MERGE_DATE}
+
+### 🐞 Fixes
+
+- **Manage Tags**: Fixed a failed save closing the form and reporting success. The form now stays open with your input, and the error is shown
+- **Collections**: Fixed a failed save closing the form and reporting success. The form now stays open with your input, and the error is shown
+- **Manage External Bounce**: Fixed a failed save closing the form and reporting success. The form now stays open with your input, and the error is shown
+- **Pin**: Fixed a failed save reporting success
+- **Clean Up Removed Projects**: Fixed a failed clean up reporting success. It now shows the error and lists what was already cleaned up
+- **Not This Project**: Fixed a failed save still moving the bounce to Unmatched Bounces
+- **Bounces**: Fixed an unreadable project folder showing as No Bounces Found. It now shows what went wrong, with Retry
+- **Edit Info**: Fixed the form staying open after a rename whose tags couldn't be moved, where saving again could overwrite the tags you just set
+- **Collections**: Fixed tracks jumping from Unsorted into the Tracklist, and pinned collections jumping into Pinned, right after opening
+
 ## [Shortcuts, Navigation, and Polish] - 2026-12-03
 
 More keyboard shortcuts, clearer labels when you move between views, a list that no longer flickers when it opens, and error pages when something can't be read.

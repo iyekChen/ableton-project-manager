@@ -217,6 +217,9 @@ type TranslationKeys = {
   loadProjectsFailed: string;
   loadProjectsFailedHint: string;
   loadBounceSettingsFailed: string;
+  loadBouncesFailed: string;
+  loadCollectionFailed: string;
+  loadPinsFailed: string;
   loadTagsFailed: string;
   loadInfoFailed: string;
   bounceAliasesPlaceholder: string;
@@ -590,6 +593,9 @@ export const strings: TranslationKeys = {
   loadProjectsFailed: "Couldn't Load Projects",
   loadProjectsFailedHint: "Check that your Projects Folder exists and that Raycast can access it.",
   loadBounceSettingsFailed: "Couldn't Load Bounce Settings",
+  loadBouncesFailed: "Couldn't Load Bounces",
+  loadCollectionFailed: "Couldn't Load Collection",
+  loadPinsFailed: "Couldn't Load Pinned Collections",
   loadTagsFailed: "Couldn't Load Tags",
   loadInfoFailed: "Couldn't Load Info",
   bounceAliasesPlaceholder: "e.g. ND, Night Drive Remix",

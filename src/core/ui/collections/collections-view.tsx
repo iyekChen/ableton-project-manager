@@ -28,6 +28,7 @@ import { removeTrackMap } from "@/core/metadata/collection-order";
 import { removeRoleMap } from "@/core/metadata/collection-roles";
 import { sameName } from "@/core/ui/collections/tracklist";
 import { CollectionPanel } from "@/core/ui/collections/tracklist-view";
+import { showFailure } from "@/core/ui/shared/toast";
 
 function CollectionNameForm(props: {
   title: string;
@@ -83,9 +84,17 @@ export function CollectionList({
   // 推入时拿到的是快照；合集面板里的改动会通过 onProjectsChanged 回传到这里。
   const [projects, setProjects] = useState<Project[]>(initialProjects);
   const [pinnedIds, setPinnedIds] = useState<string[]>([]);
+  // 置顶读完之前不画分区：否则置顶的合集先排在 Collections，读完再跳到 Pinned。
+  const [pinsLoaded, setPinsLoaded] = useState(false);
 
   useEffect(() => {
-    void getPinnedCollections().then(setPinnedIds);
+    void getPinnedCollections()
+      .then(setPinnedIds)
+      .catch((error: unknown) => {
+        // 置顶读失败不挡整页：照常列出全部合集。
+        void showFailure(strings.loadPinsFailed, error);
+      })
+      .finally(() => setPinsLoaded(true));
   }, []);
 
   async function reloadCollections() {
@@ -113,7 +122,12 @@ export function CollectionList({
       id = `${base}-${n}`;
     }
     const option: TaxonomyOption = { id, name };
-    await collectionTaxonomy.save([...current, option]);
+    try {
+      await collectionTaxonomy.save([...current, option]);
+    } catch (error) {
+      await showFailure(strings.saveFailed, error);
+      return false;
+    }
     await reloadCollections();
     await showToast({ style: Toast.Style.Success, title: strings.collectionCreated });
     return true;
@@ -125,7 +139,12 @@ export function CollectionList({
       await showToast({ style: Toast.Style.Failure, title: strings.collectionNameExists });
       return false;
     }
-    await collectionTaxonomy.save(current.map((o) => (o.id === id ? { ...o, name } : o)));
+    try {
+      await collectionTaxonomy.save(current.map((o) => (o.id === id ? { ...o, name } : o)));
+    } catch (error) {
+      await showFailure(strings.saveFailed, error);
+      return false;
+    }
     await reloadCollections();
     await showToast({ style: Toast.Style.Success, title: strings.collectionRenamed });
     return true;
@@ -140,13 +159,18 @@ export function CollectionList({
     });
     if (!confirmed) return;
     const current = await collectionTaxonomy.get();
-    await collectionTaxonomy.save(current.filter((o) => o.id !== c.id));
+    try {
+      await collectionTaxonomy.save(current.filter((o) => o.id !== c.id));
 
-    // 清理与该合集 id 关联的残留数据，避免重建同名合集（slug 得出同 id）时旧状态复活。
-    await removeCollectionEverywhere(c.id);
-    await removeTrackMap(c.id);
-    await removeRoleMap(c.id);
-    setPinnedIds(await removePinnedCollection(c.id));
+      // 清理与该合集 id 关联的残留数据，避免重建同名合集（slug 得出同 id）时旧状态复活。
+      await removeCollectionEverywhere(c.id);
+      await removeTrackMap(c.id);
+      await removeRoleMap(c.id);
+      setPinnedIds(await removePinnedCollection(c.id));
+    } catch (error) {
+      await showFailure(strings.saveFailed, error);
+      return;
+    }
 
     await reloadCollections();
     await showToast({ style: Toast.Style.Success, title: strings.collectionDeleted });
@@ -250,25 +274,30 @@ export function CollectionList({
   };
 
   return (
-    <List navigationTitle={strings.browseCollections} searchBarPlaceholder={strings.searchCollections}>
-      {collections.length === 0 ? (
-        <List.EmptyView title={strings.noCategories} actions={<ActionPanel>{createAction}</ActionPanel>} />
-      ) : (
-        <>
-          {pinnedCollections.length > 0 && (
-            <List.Section title={strings.pinned}>
-              {pinnedCollections.map((c, index) =>
-                renderItem(c, { isPinned: true, index, total: pinnedCollections.length }),
+    <List
+      navigationTitle={strings.browseCollections}
+      searchBarPlaceholder={strings.searchCollections}
+      isLoading={!pinsLoaded}
+    >
+      {pinsLoaded &&
+        (collections.length === 0 ? (
+          <List.EmptyView title={strings.noCategories} actions={<ActionPanel>{createAction}</ActionPanel>} />
+        ) : (
+          <>
+            {pinnedCollections.length > 0 && (
+              <List.Section title={strings.pinned}>
+                {pinnedCollections.map((c, index) =>
+                  renderItem(c, { isPinned: true, index, total: pinnedCollections.length }),
+                )}
+              </List.Section>
+            )}
+            <List.Section title={strings.collections}>
+              {unpinnedCollections.map((c) =>
+                renderItem(c, { isPinned: false, index: 0, total: unpinnedCollections.length }),
               )}
             </List.Section>
-          )}
-          <List.Section title={strings.collections}>
-            {unpinnedCollections.map((c) =>
-              renderItem(c, { isPinned: false, index: 0, total: unpinnedCollections.length }),
-            )}
-          </List.Section>
-        </>
-      )}
+          </>
+        ))}
     </List>
   );
 }
